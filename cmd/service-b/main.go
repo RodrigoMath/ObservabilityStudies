@@ -12,6 +12,7 @@ import (
 	"github/tempServiceOTEL/internal/model"
 	"github/tempServiceOTEL/internal/service"
 	"github/tempServiceOTEL/pkg/telemetry"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"go.opentelemetry.io/otel"
@@ -43,6 +44,7 @@ func main() {
 
 		temp, err := orchestration.GetTemperatureByCEP(ctx, cep)
 		if err != nil {
+			log.Printf("Error getting temperature: %v", err)
 			handleError(w, err)
 			return
 		}

@@ -51,10 +51,10 @@ func (s *viacepService) GetLocation(ctx context.Context, cep string) (*model.Via
 
 	var result model.ViaCEPResponse
 	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %w", err)
+		return nil, model.ErrCEPNotFound
 	}
 
-	if result.Erro {
+	if result.HasErro {
 		return nil, model.ErrCEPNotFound
 	}
 
