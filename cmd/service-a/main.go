@@ -12,6 +12,7 @@ import (
 
 	"github/tempServiceOTEL/internal/model"
 	"github/tempServiceOTEL/pkg/telemetry"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"go.opentelemetry.io/otel"
@@ -19,7 +20,7 @@ import (
 )
 
 type InputService interface {
-	Validate(cep string) (cleanedCEP string, err error)
+	Validate(ctx context.Context, cep string) (cleanedCEP string, err error)
 }
 
 type inputService struct{}
@@ -28,8 +29,8 @@ func NewInputService() InputService {
 	return &inputService{}
 }
 
-func (s *inputService) Validate(cep string) (cleanedCEP string, err error) {
-	_, span := otel.Tracer("servico-a").Start(context.Background(), "validate-cep")
+func (s *inputService) Validate(ctx context.Context, cep string) (cleanedCEP string, err error) {
+	_, span := otel.Tracer("servico-a").Start(ctx, "validate-cep")
 	defer span.End()
 	cleaned := regexp.MustCompile("[^0-9]").ReplaceAllString(cep, "")
 	if len(cleaned) != 8 {
@@ -63,7 +64,7 @@ func main() {
 			return
 		}
 
-		cleanedCEP, err := input.Validate(req.CEP)
+		cleanedCEP, err := input.Validate(ctx, req.CEP)
 		if err != nil {
 			handleError(w, err)
 			return
